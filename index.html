@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Langga · Valentine</title>
+    <!-- Font & minimal styling -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #ffd9e6 0%, #ffb6c1 100%);
+            font-family: 'Quicksand', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Valentine paper texture overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="none"/><path d="M10 10 Q 30 5, 50 10 L 50 10 Q 70 15, 90 10" stroke="rgba(255,255,255,0.1)" fill="none" stroke-width="2"/><path d="M10 90 Q 30 85, 50 90 L 50 90 Q 70 95, 90 90" stroke="rgba(255,200,200,0.1)" fill="none"/><circle cx="30" cy="30" r="2" fill="rgba(255,120,140,0.1)"/><circle cx="80" cy="60" r="3" fill="rgba(255,120,140,0.1)"/></svg>');
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .main-card {
+            max-width: 480px;
+            width: 100%;
+            background: rgba(255, 245, 245, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 48px 24px 48px 24px;
+            box-shadow: 0 20px 40px rgba(180, 60, 80, 0.25);
+            padding: 32px 24px;
+            border: 2px solid rgba(255, 220, 240, 0.8);
+            position: relative;
+            z-index: 10;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        /* Balloons area — floating love */
+        .balloons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .balloon {
+            font-size: 44px;
+            animation: float 3s infinite ease-in-out;
+            filter: drop-shadow(0 8px 6px rgba(0,0,0,0.1));
+            transform-origin: center;
+        }
+
+        .balloon:nth-child(2) { animation-delay: 0.6s; font-size: 52px; }
+        .balloon:nth-child(3) { animation-delay: 1.2s; font-size: 48px; }
+        .balloon:nth-child(4) { animation-delay: 0.2s; font-size: 40px; }
+        .balloon:nth-child(5) { animation-delay: 0.9s; font-size: 46px; }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(2deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        h1 {
+            font-size: 2.1rem;
+            line-height: 1.3;
+            color: #880e4f;
+            text-shadow: 0 2px 10px #ffc0cb, 0 0 2px white;
+            margin-bottom: 32px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            word-break: break-word;
+        }
+
+        h1 span {
+            display: inline-block;
+            animation: heartbeat 1.8s infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            14% { transform: scale(1.2); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.1); }
+            70% { transform: scale(1); }
+        }
+
+        .button-panel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+            margin-top: 16px;
+        }
+
+        .btn {
+            border: none;
+            background: white;
+            padding: 16px 36px;
+            border-radius: 60px;
+            font-size: 1.7rem;
+            font-weight: 700;
+            font-family: 'Quicksand', sans-serif;
+            box-shadow: 0 10px 0 rgba(140, 40, 60, 0.3), 0 8px 18px rgba(200, 80, 100, 0.4);
+            transition: all 0.1s cubic-bezier(0.2, 0.9, 0.4, 1);
+            cursor: pointer;
+            border: 2px solid rgba(255, 200, 200, 0.8);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 2px;
+            flex: 0 1 auto;
+            min-width: 150px;
+        }
+
+        .btn-yes {
+            background: radial-gradient(circle at 20% 30%, #ff7b89, #e8435e);
+            color: white;
+            text-shadow: 0 2px 0 #a12542;
+            border-color: #ffe3ec;
+        }
+
+        .btn-no {
+            background: radial-gradient(circle at 20% 30%, #ffe0e5, #ffb3ba);
+            color: #66001a;
+            border-color: #ffccd5;
+            text-shadow: 0 1px 0 white;
+            transition: all 0.15s;
+        }
+
+        /* hidden state for exploded NO button */
+        .btn-no.hidden-no {
+            opacity: 0;
+            transform: scale(0);
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.3s;
+        }
+
+        /* popup toast style */
+        .toast-message {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.95);
+            background: #a12f4b;
+            color: white;
+            font-weight: 600;
+            padding: 16px 28px;
+            border-radius: 50px;
+            font-size: 1.4rem;
+            letter-spacing: 1px;
+            box-shadow: 0 12px 25px rgba(160, 20, 60, 0.4);
+            border: 2px solid #ffdae2;
+            z-index: 9999;
+            width: auto;
+            max-width: 85vw;
+            text-align: center;
+            backdrop-filter: blur(4px);
+            animation: slideFade 0.2s;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 420px) {
+            .toast-message {
+                white-space: normal;
+                font-size: 1.2rem;
+                padding: 14px 20px;
+            }
+            .btn { 
+                font-size: 1.5rem; 
+                padding: 14px 25px;
+                min-width: 130px;
+            }
+            h1 { font-size: 1.9rem; }
+        }
+
+        @keyframes slideFade {
+            0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        /* confetti canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 99999;
+            display: none;
+        }
+
+        /* heart decoration */
+        .floating-hearts {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .floating-hearts span {
+            position: absolute;
+            color: rgba(255, 80, 120, 0.25);
+            font-size: 24px;
+            animation: rise 9s infinite linear;
+        }
+        @keyframes rise {
+            from { transform: translateY(100vh) rotate(0deg); }
+            to { transform: translateY(-10vh) rotate(360deg); }
+        }
+
+        /* confetti burst */
+        .yes-active ~ #confetti-canvas {
+            display: block;
+        }
+
+        .yes-activated .btn-no {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- background floating hearts (ambiance) -->
+    <div class="floating-hearts">
+        <span style="left: 5%; animation-delay: 0s;">❤️</span>
+        <span style="left: 20%; animation-delay: 2s; font-size: 32px;">🧡</span>
+        <span style="left: 40%; animation-delay: 1s;">💖</span>
+        <span style="left: 65%; animation-delay: 4s; font-size: 28px;">💗</span>
+        <span style="left: 85%; animation-delay: 2.5s;">💘</span>
+        <span style="left: 15%; animation-delay: 7s;">💕</span>
+        <span style="left: 75%; animation-delay: 5s;">💞</span>
+    </div>
+
+    <!-- confetti canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="main-card" id="appCard">
+        <!-- VALENTINE BALLOONS -->
+        <div class="balloons">
+            <span class="balloon">🎈❤️</span>
+            <span class="balloon">🎀🎈</span>
+            <span class="balloon">❤️🎈</span>
+            <span class="balloon">🎈💕</span>
+            <span class="balloon">🎈🌹</span>
+        </div>
+
+        <!-- The BIG Question -->
+        <h1>
+            <span>L</span><span>a</span><span>n</span><span>g</span><span>g</span><span>a</span>, 
+            <span>W</span><span>i</span><span>l</span><span>l</span> 
+            <span>y</span><span>o</span><span>u</span> 
+            <span>b</span><span>e</span> 
+            <span>m</span><span>y</span> 
+            <span>V</span><span>a</span><span>l</span><span>e</span><span>n</span><span>t</span><span>i</span><span>n</span><span>e</span> 
+            ❤️?
+        </h1>
+
+        <!-- BUTTONS: YES & NO -->
+        <div class="button-panel" id="buttonPanel">
+            <button class="btn btn-yes" id="yesBtn">Yes 💝</button>
+            <button class="btn btn-no" id="noBtn">No 😢</button>
+        </div>
+    </div>
+
+    <script>
+        (function(){
+            "use strict";
+
+            // ----- state management for NO button clicks -----
+            let noClickCount = 0;
+            const noBtn = document.getElementById('noBtn');
+            const yesBtn = document.getElementById('yesBtn');
+            const appCard = document.getElementById('appCard');
+
+            // Toast display function (auto disappear 2 seconds)
+            function showToast(message, duration = 2000) {
+                // remove existing toast if any
+                const existingToast = document.querySelector('.toast-message');
+                if(existingToast) existingToast.remove();
+
+                const toast = document.createElement('div');
+                toast.className = 'toast-message';
+                toast.innerText = message;
+                document.body.appendChild(toast);
+
+                // disappear after duration
+                setTimeout(() => {
+                    toast.style.transition = 'opacity 0.3s';
+                    toast.style.opacity = '0';
+                    setTimeout(() => { toast.remove(); }, 400);
+                }, duration);
+            }
+
+            // ------ confetti engine (simple, mobile friendly) -----
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            let confettiActive = false;
+            let confettiParticles = [];
+            let animationFrame;
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            function createConfetti() {
+                const count = 120;
+                for (let i = 0; i < count; i++) {
+                    confettiParticles.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height * 0.2, // start near top
+                        size: Math.random() * 9 + 4,
+                        speedY: Math.random() * 7 + 5,
+                        speedX: Math.random() * 4 - 2,
+                        color: `hsl(${Math.floor(Math.random() * 30 + 340)}, 85%, 65%)`, // pinks, reds
+                        rotation: Math.random() * 360,
+                    });
+                }
+            }
+
+            function drawConfetti() {
+                if (!confettiActive) return;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let stillFalling = false;
+                for (let p of confettiParticles) {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rotation * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size/2, -p.size/4, p.size, p.size/1.5);
+                    ctx.restore();
+
+                    p.y += p.speedY * 0.3;
+                    p.x += p.speedX * 0.2;
+                    p.rotation += 2;
+
+                    if (p.y < canvas.height + 30) stillFalling = true;
+                }
+                // remove particles that are off screen to free memory
+                confettiParticles = confettiParticles.filter(p => p.y < canvas.height + 50);
+                if (confettiActive && stillFalling) {
+                    animationFrame = requestAnimationFrame(drawConfetti);
+                } else {
+                    confettiActive = false;
+                    confettiParticles = [];
+                    canvas.style.display = 'none';
+                }
+            }
+
+            function startConfetti() {
+                if (confettiActive) {
+                    // reset if already active
+                    cancelAnimationFrame(animationFrame);
+                    confettiParticles = [];
+                }
+                canvas.style.display = 'block';
+                confettiActive = true;
+                resizeCanvas();
+                createConfetti();
+                drawConfetti();
+            }
+
+            // ----- NO BUTTON LOGIC (explode after 3rd click) -----
+            function handleNoClick() {
+                noClickCount++;
+
+                if (noClickCount === 1) {
+                    showToast("Sure ka?");
+                } else if (noClickCount === 2) {
+                    showToast("Grabe naman siya");
+                } else if (noClickCount === 3) {
+                    // explode: hide no button completely (pop sound? visual explosion)
+                    // We add hidden class to No button. 
+                    noBtn.classList.add('hidden-no');
+                    // additionally show a little explosion effect via toast? optional
+                    showToast("💥 NO BUTTON EXPLODED! 💥", 1800);
+                    // after 3rd click, only YES remains.
+                }
+                // any further clicks on NO do nothing because button is hidden
+            }
+
+            // ----- YES BUTTON LOGIC: pop up message + confetti -----
+            function handleYesClick() {
+                showToast("Sabi ko na Yes! Dapat lang! I love you langga!", 3000);
+                startConfetti();
+
+                // also (optional) hide No button just in case not exploded yet — but we want it to be only Yes remains.
+                // as per spec: after clicking Yes, no button might still be there if not exploded. 
+                // but we want that "only the Yes button remain". So we hide No button on yes click as well.
+                if (!noBtn.classList.contains('hidden-no')) {
+                    noBtn.classList.add('hidden-no');
+                }
+                // Also celebrate: add a little more love
+            }
+
+            // ---- attach event listeners ----
+            noBtn.addEventListener('click', handleNoClick);
+            yesBtn.addEventListener('click', handleYesClick);
+
+            // Make sure if no button already exploded and user clicks yes, no stays exploded.
+            // For mobile, also ensure no double tap zoom issues (preventDefault on buttons not needed)
+
+            // Add touch adjustments for mobile
+            noBtn.addEventListener('touchstart', (e) => {
+                // just to ensure no default context menu, but fine.
+            });
+
+            yesBtn.addEventListener('touchstart', (e) => {
+                // nothing else
+            });
+
+            // Extra valentine vibe: simulate a few small things.
+            // Also add message if someone clicks yes again: But still show the same toast, okay.
+            // Ensure multiple confetti don't stack crazy: startConfetti resets.
+            // Make sure 'No' button hidden after yes click if still visible.
+            // Additionally, if no click 3 already hides it, yes click hides it too, consistent.
+
+            // On page load, maybe a little welcome toast? optional: "Valentine langga 💕" but not needed.
+        })();
+    </script>
+
+    <!-- micro fix: for very narrow, the toast stays inside; plus prevent overflow -->
+    <style>
+        /* ensure no horizontal scroll from balloons */
+        body { overflow-x: hidden; }
+        .btn-no.hidden-no {
+            opacity: 0 !important;
+            transform: scale(0) !important;
+            transition: opacity 0.2s, transform 0.25s;
+            display: none; /* fallback */
+        }
+        /* fallback if display none overrides layout */
+        .button-panel {
+            transition: all 0.2s;
+        }
+        /* make sure yes button stands out */
+        .btn-yes {
+            box-shadow: 0 10px 0 #922941, 0 8px 18px #c25b6c;
+        }
+        .btn-yes:active {
+            transform: translateY(6px);
+            box-shadow: 0 4px 0 #922941, 0 8px 18px #c25b6c;
+        }
+        .btn-no:active {
+            transform: translateY(6px);
+            box-shadow: 0 4px 0 rgba(140, 40, 60, 0.3), 0 8px 18px rgba(200, 80, 100, 0.4);
+        }
+        /* balloon hover no need */
+        .toast-message {
+            font-weight: 700;
+            background: #b32e4a;
+            border: 2px solid #ffe8ed;
+            box-shadow: 0 12px 0 #571c28;
+        }
+        /* Heartbeat effect subtle */
+    </style>
+
+    <!-- Ensure confetti canvas stays on top -->
+    <style>
+        #confetti-canvas {
+            display: none;
+            pointer-events: none;
+        }
+    </style>
+
+    <!-- Additional floating micro-balloons via pseudo? Actually we already have emoji balloons in .balloons, enough -->
+    <!-- Also make sure if NO button exploded, we can't click it. hidden-no class sets pointer-events:none -->
+    <!-- minor: after 3rd click the button is hidden, but class hidden-no makes it pointer-events none and scale 0, good. -->
+    <!-- Also test: repeated Yes clicks: toast appears and confetti restarts. That's fine. -->
+    <!-- "Langga, Will you be my Valentine?" displayed in h1 with hearts. -->
+
+    <!-- make sure on mobile the toast stays visible -->
+    <style>
+        @media (max-width: 380px) {
+            .toast-message { font-size: 1rem; white-space: normal; width: 80vw; }
+            .btn { font-size: 1.3rem; padding: 12px 20px; min-width: 120px; }
+            h1 { font-size: 1.7rem; }
+        }
+    </style>
+</body>
+</html>
